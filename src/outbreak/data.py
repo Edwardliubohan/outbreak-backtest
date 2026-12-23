@@ -141,7 +141,8 @@ class Arena:
             y = self._pivot(self._long[self._long.as_of <= v])
             aux = None
             if self._aux is not None:
-                aux = self._pivot(self._aux[self._aux.as_of <= v])
+                seen = self._aux[self._aux.as_of <= v]
+                aux = self._pivot(seen) if len(seen) else None  # not published yet
             self._cache[v] = Snapshot(v, y, aux)
         return self._cache[v]
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import io
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -44,13 +45,19 @@ def fetch(source: str, signal: str, geo: str, raw: Path) -> pd.DataFrame:
             issues=f"{FIRST}-20230701",
             format="csv",
         )
-        for _ in range(6):
-            r = requests.get(API, params=params, timeout=300)
-            if r.status_code == 200 and r.text.startswith("geo_value"):
-                break
-            time.sleep(int(r.headers.get("Retry-After", 60)) + 5)
+        for _ in range(8):
+            try:
+                r = requests.get(API, params=params, timeout=300)
+            except requests.RequestException as e:
+                problem, wait = type(e).__name__, 15
+            else:
+                if r.status_code == 200 and r.text.startswith("geo_value"):
+                    break
+                problem, wait = f"HTTP {r.status_code}", int(r.headers.get("Retry-After", 60)) + 5
+            print(signal, geo, problem, "waiting", wait, flush=True)
+            time.sleep(wait)
         else:
-            raise RuntimeError(f"{signal} {geo} failed with HTTP {r.status_code}")
+            raise RuntimeError(f"{signal} {geo} failed with {problem}")
         path.write_text(r.text)
     d = pd.read_csv(io.StringIO(path.read_text()), usecols=["time_value", "issue", "value"])
     d["day"] = pd.to_datetime(d.time_value.astype(str))
@@ -88,7 +95,9 @@ def main() -> None:
         print(k, g, len(w), flush=True)
         return w.assign(signal=k, state=g)
 
-    d = pd.concat(map(work, jobs))
+    # Two at a time keeps the load on a free public server light.
+    with ThreadPoolExecutor(2) as ex:
+        d = pd.concat(ex.map(work, jobs))
     d["signal"] = d.signal.astype("category")
     d["state"] = d.state.astype("category")
     d["value"] = d.value.astype("float32")

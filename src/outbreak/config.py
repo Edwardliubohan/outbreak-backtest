@@ -68,14 +68,16 @@ ARENAS = {
             "covid-deaths",
             "COVID-19 deaths, 2020 to 2023",
             {"dev": ("2020-11-07", "2021-06-26"), "test": ("2021-07-03", "2023-02-25")},
-            RenewalParams(phi=0.7, sigma=0.12, size=30.0, season=0.0, lead=0.5, pool=0.1),
+            RenewalParams(phi=0.55, sigma=0.08, size=30.0, season=0.0, lead=1.2, pool=0.1),
             ("COVIDhub-ensemble", "COVIDhub-baseline"),
         ),
         ArenaConfig(
             "covid-admissions",
             "COVID-19 hospital admissions, 2020 to 2022",
             {"dev": ("2020-12-05", "2021-06-26"), "test": ("2021-07-03", "2022-12-31")},
-            RenewalParams(season=0.0),
+            # Tuned on 11 dates only. The admissions feed ran a week late
+            # from late February to mid August 2021, so those dates have no usable vintage.
+            RenewalParams(phi=0.7, sigma=0.1, size=500.0, season=0.0, pool=0.05),
         ),
     )
 }

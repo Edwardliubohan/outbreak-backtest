@@ -102,6 +102,11 @@ def corrected(name: str, ref: pd.Timestamp) -> pd.DataFrame:
 
 
 def run_renewal(cfg: ArenaConfig, ref: pd.Timestamp, y: pd.DataFrame) -> np.ndarray:
+    return renewal_with_growth(cfg, ref, y)[0]
+
+
+def renewal_with_growth(cfg: ArenaConfig, ref: pd.Timestamp, y: pd.DataFrame):
+    """Renewal forecast plus the filtered growth rate behind it."""
     p = cfg.renewal
     drift = p.season * seasonal_drift(y)
     if p.deplete:
@@ -109,7 +114,7 @@ def run_renewal(cfg: ArenaConfig, ref: pd.Timestamp, y: pd.DataFrame) -> np.ndar
     aux = arena(cfg.name).snapshot(ref).aux
     if aux is not None and p.lead:
         drift = drift + p.lead * lead_drift(aux, y.index)
-    return renewal.forecast(y.to_numpy(), drift, POP, HORIZONS, p, seed=ref.toordinal())[0]
+    return renewal.forecast(y.to_numpy(), drift, POP, HORIZONS, p, seed=ref.toordinal())
 
 
 def _job(args: tuple[pd.Timestamp, tuple[str, ...]]) -> None:

@@ -50,6 +50,14 @@ def test_snapshot_needs_the_previous_week_and_never_looks_ahead():
     assert a.snapshot(days[-1] + 5 * WEEK) is None
 
 
+def test_leading_signal_is_absent_until_it_is_published():
+    long = toy_arena()[0]._long
+    a = Arena("toy", long, long[long.as_of > long.as_of.median()])
+    assert a.at_vintage(a.vintages[0]).aux is None
+    last = a.at_vintage(a.vintages[-1])
+    assert last.aux.index[-1] == last.y.index[-1]
+
+
 def test_no_leakage_from_later_vintages():
     clean, days = toy_arena()
     dirty, _ = toy_arena(poison_after=50)

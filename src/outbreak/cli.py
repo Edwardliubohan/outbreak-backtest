@@ -13,7 +13,7 @@ import pandas as pd
 
 from . import backtest as bt
 from .config import ARENAS
-from .data import FIPS, HORIZONS, LOCATIONS, POP, ROOT, WEEK
+from .data import FIPS, HORIZONS, LOCATIONS, ROOT, WEEK
 from .models import renewal
 from .scoring import MEDIAN, interval
 
@@ -50,9 +50,7 @@ def national(name: str, split: str, models: dict) -> pd.DataFrame:
 def forecast(name: str, date: str) -> None:
     ref = pd.Timestamp(date)
     y = bt.corrected(name, ref)
-    p = ARENAS[name].renewal
-    drift = p.season * bt.seasonal_drift(y) - p.deplete * bt.season_used(y)
-    q, g = renewal.forecast(y.to_numpy(), drift, POP, HORIZONS, p, seed=ref.toordinal())
+    q, g = bt.renewal_with_growth(ARENAS[name], ref, y)
     lo, hi = interval(q, 0.95)
     r = renewal.reproduction_number(g[-1], *GENERATION.get(name, (3.0, 1.5)))
     d = pd.DataFrame({"location": LOCATIONS["name"], "R": r.round(2)})
