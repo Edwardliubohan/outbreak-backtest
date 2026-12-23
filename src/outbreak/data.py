@@ -174,12 +174,14 @@ def _pandemic_arena(name: str, signal: str, aux: str | None) -> Arena:
         x = d[d.signal == sig][["as_of", "week", "location", "value"]]
         # The file stores only changed cells. The national series is the sum of the states as
         # each of them stood on that Monday, so rebuild it from the running state values.
-        nat, running = [], {}
+        # A week with any state missing has no national total rather than a partial one.
+        nat, running, everyone = [], {}, x.location.nunique()
         for m, g in x.groupby("as_of", sort=True):
             for w, loc, v in zip(g.week, g.location, g.value, strict=True):
                 running.setdefault(w, {})[loc] = v
             for w in g.week.unique():
-                nat.append((m, w, "US", sum(running[w].values())))
+                if len(running[w]) == everyone:
+                    nat.append((m, w, "US", sum(running[w].values())))
         return pd.concat([x, pd.DataFrame(nat, columns=x.columns)])
 
     return Arena(name, pick(signal), pick(aux) if aux else None)

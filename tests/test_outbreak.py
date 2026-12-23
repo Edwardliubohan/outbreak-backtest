@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from outbreak import backfill, backtest, ensemble
-from outbreak.data import FIPS, HORIZONS, POP, WEEK, Arena
+from outbreak.data import FIPS, HORIZONS, POP, WEEK, Arena, load_arena
 from outbreak.models import baseline, epseirv, gbqr, renewal
 from outbreak.scoring import MEDIAN, QUANTILES, covered, wis
 
@@ -56,6 +56,14 @@ def test_leading_signal_is_absent_until_it_is_published():
     assert a.at_vintage(a.vintages[0]).aux is None
     last = a.at_vintage(a.vintages[-1])
     assert last.aux.index[-1] == last.y.index[-1]
+
+
+def test_national_total_needs_every_state():
+    a = load_arena("covid-deaths")
+    y, states = a.truth, [f for f in FIPS if f != "US"]
+    assert np.isnan(y["US"].loc["2023-03-04"])  # JHU was shutting down, two states reported
+    whole = y[y["US"].notna()]
+    assert np.allclose(whole["US"], whole[states].sum(axis=1), rtol=1e-3)
 
 
 def test_no_leakage_from_later_vintages():

@@ -133,7 +133,7 @@ def fig_fan(name: str, split: str, every: int, title: str, unit: str, start=None
     axes[0, 0].legend(
         ncols=4, loc="lower right", bbox_to_anchor=(1.0, 1.0), fontsize=8.5, labelcolor=INK
     )
-    fig.suptitle(title, x=0.125, ha="left", color=INK, fontsize=12.5, y=0.97 + 0.02 / len(models))
+    fig.suptitle(title, x=0.125, ha="left", color=INK, fontsize=12.5, y=0.91 + 0.14 / len(models))
     fig.savefig(IMG / f"fan_{name}.png")
     plt.close(fig)
 

@@ -13,8 +13,10 @@ Ordered by how much I think each would help for the effort. The first group is a
 | Equal average with adaptive conformal interval widths | Math | `ensemble.py` |
 | Depletion term that slows growth late in a season | Math | `models/renewal.py` |
 
-Three things surprised me on the way.
+Four things surprised me on the way.
 
+- Hospital admissions cut the renewal model's error on COVID-19 deaths by 28% on the development
+  dates. A good leading signal beat every modelling trick I tried.
 - Depletion cut the renewal model's flu error by about 15% on the development seasons, and it was still
   not enough at the January 2026 peak. A linear pull is too gentle for a sharp turn.
 - Weights that follow recent performance made almost no difference against a plain average.

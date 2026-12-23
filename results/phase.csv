@@ -8,3 +8,6 @@ covid,steady,1.0227,0.9958,0.9810,4959
 rsv,falling,1.3301,1.1325,0.9266,2031
 rsv,rising,0.9267,1.0953,0.9306,2767
 rsv,steady,0.8612,0.9636,0.9639,3158
+covid-deaths,falling,1.1618,1.0682,0.9352,5837
+covid-deaths,rising,1.0238,0.9858,0.9214,5943
+covid-deaths,steady,1.1169,1.0612,0.9693,5789

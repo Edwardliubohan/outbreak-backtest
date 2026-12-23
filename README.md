@@ -21,10 +21,17 @@ Lines are 95% intervals from a bootstrap over blocks of weeks.
 | Influenza hospital admissions | 37 | **1.22** (0.94 to 1.49) | 0.78 | 95% |
 | COVID-19 hospital admissions | 59 | **1.03** (0.98 to 1.08) | 0.74 | 95% |
 | RSV hospital admissions | 40 | **0.98** (0.84 to 1.16) | 0.79 | 94% |
+| COVID-19 deaths, 2020 to 2023 | 87 | **1.09** (1.05 to 1.13) | 0.69 | 94% |
+| COVID-19 hospital admissions, 2020 to 2022 | 70 | no weekly hub forecast | 0.77 (own flat baseline) | 94% |
 <!-- /RESULTS -->
 
-- **It beats the official baselines by 21% to 27%.** It is level with the CDC ensemble on COVID-19 and
-  RSV.
+- **It beats the official baselines by 21% to 31%.** It is level with the CDC ensemble on recent
+  COVID-19 and RSV seasons.
+- **On pandemic deaths it lost to the CDC ensemble by 9%.** That is a small gap but a clear one, across
+  87 weeks from July 2021 to February 2023. It was closest while deaths were rising (2% worse) and
+  furthest behind while they fell (16% worse).
+- **Hospital admissions are the signal that made deaths predictable.** Adding them cut the renewal
+  model's error by 28% on the development dates. Nothing else I tried came close.
 - **It does not beat CDC on flu, and the way it failed is instructive.** On the development seasons it
   looked 10% better than CDC. On the next season it was 22% worse. I kept both numbers because the gap
   between them is the best argument I have for locking a test set.
@@ -39,6 +46,20 @@ Lines are 95% intervals from a bootstrap over blocks of weeks.
 ![US flu forecasts](docs/img/fan_flu.png)
 
 ![US COVID-19 forecasts](docs/img/fan_covid.png)
+
+## Delta and Omicron
+
+![US COVID-19 death forecasts](docs/img/fan_covid-deaths.png)
+
+These use the pandemic archive, rebuilt week by week as it looked at the time. My national intervals are
+much wider than CDC's, which you can see above. The tables only score states, so they don't show it. On the national total alone my error on deaths was 15% higher than CDC's.
+
+![US COVID-19 admission forecasts, 2021 to 2022](docs/img/fan_covid-admissions.png)
+
+No weekly CDC ensemble exists for admissions in the form I needed, so the only yardstick here is my own
+flat baseline. Beating it by 23% is a much lower bar than the rows above. The Omicron peak in January
+2022 is the worst miss. The forecast called for four more weeks of growth just as admissions peaked,
+which is close to the mistake I made on flu.
 
 ## The Omicron paper, rerun
 
@@ -74,16 +95,21 @@ python scripts/omicron_replication.py     # rerun the paper
 python scripts/make_report.py             # rebuild tables and figures
 ```
 
-The first run downloads data from the CDC hubs. The commits are pinned, so you should get the same
+The pandemic archive is already in `data/pandemic_vintages.parquet`, and
+`scripts/build_pandemic_vintages.py` rebuilds it. The first run downloads the rest from the CDC hubs. The commits are pinned, so you should get the same
 numbers I did.
 
 ## Keeping it honest
 
 - **No peeking.** A test replaces every later data release with garbage and checks that forecasts do
   not change by a single digit. I also compared our starting values with the ones CDC's own baseline
-  used, and they agree on nearly every date for all three viruses.
+  used, and they agree on nearly every date for all three viruses. For pandemic deaths I checked three dates, and
+  98% to 100% of states matched.
 - **Tuned once, tested once.** All settings live in [config.py](src/outbreak/config.py). The commit that
   froze them comes before the commit with the test results.
+- **One rerun, disclosed.** After the pandemic test I found that national totals were being summed from
+  whichever states had reported. I fixed it and ran again with the same settings. Deaths stayed at 1.09
+  and admissions went from 0.766 to 0.768. The first run is still in the git history.
 - **Same questions for everyone.** Models are only compared on tasks both of them answered.
 
 ## What I am unsure about
@@ -93,6 +119,8 @@ numbers I did.
   on it, but I can't claim I was blind to how that season went.
 - One flu season and part of a second is a small test. The flu interval runs from 0.94 to 1.49.
 - The last few weeks of 2026 will still be revised.
+- Pandemic admissions were tuned on only 11 dates, because the archive ran a week late from late February
+  to mid August 2021. I left those weeks out instead of guessing.
 
 Please do not use this for medical or public health decisions.
 
@@ -107,5 +135,8 @@ Please do not use this for medical or public health decisions.
 Admissions data and official forecasts come from the
 [FluSight](https://github.com/cdcepi/FluSight-forecast-hub),
 [COVID-19](https://github.com/CDCgov/covid19-forecast-hub) and
-[RSV](https://github.com/CDCgov/rsv-forecast-hub) forecast hubs. The boosted model borrows its main idea
+[RSV](https://github.com/CDCgov/rsv-forecast-hub) forecast hubs. Pandemic deaths are from
+[JHU CSSE](https://github.com/CSSEGISandData/COVID-19) (CC BY 4.0) and pandemic admissions from HHS, both
+through the [Delphi Epidata API](https://cmu-delphi.github.io/delphi-epidata/). Official death forecasts
+come from the [COVID-19 Forecast Hub](https://github.com/reichlab/covid19-forecast-hub). The boosted model borrows its main idea
 from [Flusion](https://arxiv.org/abs/2407.19054). The code is under the MIT license.
