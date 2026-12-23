@@ -68,7 +68,7 @@ ARENAS = {
             "covid-deaths",
             "COVID-19 deaths, 2020 to 2023",
             {"dev": ("2020-11-07", "2021-06-26"), "test": ("2021-07-03", "2023-02-25")},
-            RenewalParams(season=0.0, lead=0.5),
+            RenewalParams(phi=0.7, sigma=0.12, size=30.0, season=0.0, lead=0.5, pool=0.1),
             ("COVIDhub-ensemble", "COVIDhub-baseline"),
         ),
         ArenaConfig(

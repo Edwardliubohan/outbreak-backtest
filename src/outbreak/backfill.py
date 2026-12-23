@@ -31,7 +31,8 @@ def log_ratios(arena: Arena, snap: Snapshot) -> np.ndarray:
         for k in range(LAGS):
             w = end - k * WEEK
             if w in now.index and w in old.index:
-                r[k] = np.log((now.loc[w].to_numpy() + 1) / (old.loc[w].to_numpy() + 1))
+                new, first = (d.loc[w].clip(lower=0).to_numpy() for d in (now, old))
+                r[k] = np.log((new + 1) / (first + 1))
         out.append(r)
         if len(out) == WINDOW:
             break
@@ -41,7 +42,7 @@ def log_ratios(arena: Arena, snap: Snapshot) -> np.ndarray:
 def correct(arena: Arena, snap: Snapshot, minimum: int = 6) -> pd.DataFrame:
     """Snapshot values with the last few weeks scaled up to where they usually settle."""
     r = log_ratios(arena, snap)
-    y = snap.y.copy()
+    y = snap.y.clip(lower=0)  # agencies sometimes publish negative corrections
     if len(r) < minimum:
         return y
     for k in range(min(LAGS, len(y))):

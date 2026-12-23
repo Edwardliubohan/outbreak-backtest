@@ -87,7 +87,7 @@ def season_used(y: pd.DataFrame, horizons: int = HORIZONS, window: int = 20) -> 
 
 def lead_drift(aux: pd.DataFrame, weeks: pd.DatetimeIndex, horizons: int = HORIZONS) -> np.ndarray:
     """Growth in the leading signal one week earlier, fading out past the end of the data."""
-    a = aux.reindex(weeks).to_numpy()
+    a = aux.reindex(weeks).clip(lower=0).to_numpy()
     g = np.zeros((len(weeks) + horizons, a.shape[1]))
     step = np.log((a[1:] + 5) / (a[:-1] + 5))
     g[2 : len(weeks) + 1] = np.where(np.isfinite(step), step, 0.0)
@@ -186,7 +186,7 @@ def score(name: str, models: dict[str, dict[pd.Timestamp, np.ndarray]]) -> pd.Da
                 if week not in truth.index:
                     continue
                 y = truth.loc[week].to_numpy()
-                lw = wis(np.log1p(np.maximum(q[:, h], 0)), np.log1p(y))
+                lw = wis(np.log1p(np.maximum(q[:, h], 0)), np.log1p(np.maximum(y, 0)))
                 rows.append(pd.DataFrame({
                     "model": m, "ref": ref, "location": FIPS, "horizon": h, "y": y,
                     "median": q[:, h, MEDIAN], "wis": wis(q[:, h], y), "log_wis": lw,
@@ -194,7 +194,7 @@ def score(name: str, models: dict[str, dict[pd.Timestamp, np.ndarray]]) -> pd.Da
                     "in50": covered(q[:, h], y, 0.5), "in95": covered(q[:, h], y, 0.95),
                 }))  # fmt: skip
     d = pd.concat(rows, ignore_index=True)
-    return d[d.y.notna() & d.wis.notna()]
+    return d[(d.y >= 0) & d.wis.notna()]  # a negative count is a correction, not an outcome
 
 
 def common(d: pd.DataFrame, models: list[str]) -> pd.DataFrame:

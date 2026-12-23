@@ -91,7 +91,7 @@ numbers I did.
 - These are retrospective runs. Live submission to the CDC hubs is harder, and I have not done it.
 - I had read CDC's own evaluation of the 2025-26 season before freezing the models. No setting was tuned
   on it, but I can't claim I was blind to how that season went.
-- One flu season and part of a second is a small test. The flu interval runs from 0.94 to 1.50.
+- One flu season and part of a second is a small test. The flu interval runs from 0.94 to 1.49.
 - The last few weeks of 2026 will still be revised.
 
 Please do not use this for medical or public health decisions.

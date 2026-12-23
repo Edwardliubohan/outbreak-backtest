@@ -7,6 +7,7 @@ that were public before t. Everything a model receives comes from `Arena.snapsho
 from __future__ import annotations
 
 import gzip
+import http.client
 import io
 import os
 import urllib.error
@@ -84,7 +85,7 @@ def fetch(url: str) -> bytes | None:
                     return None
                 if attempt == 3:
                     raise
-            except OSError:
+            except (OSError, http.client.HTTPException):  # dropped connections
                 if attempt == 3:
                     raise
         tmp = path.with_name(path.name + ".part")
