@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hospital bed planner</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#141414);--panel:light-dark(#f5f5f3,#1e1e1e);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5f5f5f,#a3a3a3);
+--rule:light-dark(#dededa,#363636);--land:light-dark(#ecece8,#262626);--edge:light-dark(#fff,#141414);
+--r0:light-dark(#b9b9b4,#5a5a5a);--r1:light-dark(#84b9f3,#1757ac);--r2:light-dark(#338ced,#257de0);--r3:light-dark(#1b64be,#6aabf1);--r4:light-dark(#0e3d7e,#cce3fd);
+--move:light-dark(#d9531a,#f0854b);--line:light-dark(#257de0,#338ced)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Arial,system-ui,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(16px,4vw);max-width:1400px;margin-inline:auto}
+header{padding-top:28px}
+h1{font-size:clamp(26px,3.6vw,42px);line-height:1.08;letter-spacing:-.02em;font-weight:600;margin:0 0 6px;max-width:22em;text-wrap:balance}
+h2{font-size:19px;line-height:1.25;margin:0 0 4px;font-weight:600}
+p{margin:0;max-width:68ch}.soft{color:var(--soft)}
+form{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:20px 0 14px}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+select,input,button{font:16px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:0 12px;height:44px}
+select{max-width:min(78vw,300px)}
+label.wide{flex:1 1 260px}input[type=range]{padding:0;margin:0;border:0;background:none;accent-color:var(--line);width:100%}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pair{display:flex}.pair button:first-child{border-radius:6px 0 0 6px}.pair button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.map{background:var(--panel);border-radius:8px;overflow:hidden;position:relative;min-height:320px}
+.map svg{display:block;width:100%;height:100%;min-height:320px;max-height:620px}
+.key{position:absolute;left:12px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;background:var(--panel);padding:4px 8px;border-radius:6px}
+.key span{display:inline-flex;gap:5px;align-items:center}.key i{width:11px;height:11px;border-radius:50%;flex:none}.key i.l{width:18px;height:0;border-radius:0;border-top:2.5px solid var(--move)}
+aside{display:flex;flex-direction:column;gap:18px}
+dl{margin:0;display:grid;gap:12px}dl div{border-top:1px solid var(--rule);padding-top:8px}
+dd{margin:0;font-size:32px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}dt{color:var(--soft);font-size:15px}
+#fan{width:100%;height:210px;display:block}
+section{margin-block:32px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th{font-weight:500;color:var(--soft);text-align:right;font-size:14px;vertical-align:bottom}td{text-align:right;vertical-align:top}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}td:first-child{min-width:13em}td:last-child{min-width:15em}
+table.plain :is(th,td):nth-child(n+6){display:none}table.plain :is(th,td):nth-child(5){text-align:right;min-width:0}tr[data-i]{cursor:pointer}tr[data-i]:hover,tr.on{background:var(--panel)}td small{display:block;color:var(--soft);font-size:13px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:280px;z-index:5;white-space:pre-line}
+#note{font-size:15px;color:var(--soft);padding-bottom:40px}[hidden]{display:none!important}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:repeat(3,minmax(0,1fr))}dd{font-size:26px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8.5em;text-align:left}.stack td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em;color:var(--soft)}.stack td:first-child{padding-left:0;font-size:15px}.stack td:first-child::before{content:none}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1 id="title">Which hospitals will run short of beds, and who nearby can help</h1>
+<p class="soft" id="sub">Loading the replay…</p>
+<form id="bar" onsubmit="return false">
+<label>Show<select id="mode"><option value="replay">Delta and Omicron replay</option><option value="today">This week, by state</option><option value="mine">My hospitals</option></select></label>
+<label id="where-l">Area<select id="where"></select></label>
+<div class="pair" role="group" aria-label="Kind of bed"><button type="button" id="icu" aria-pressed="true">ICU beds</button><button type="button" id="ward" aria-pressed="false">Ward beds</button></div>
+<label class="wide" id="day-l"><span>Standing on <b id="day-t"></b></span><input id="day" type="range" min="0" value="0" step="1"></label>
+<label id="key-l" hidden>Access token<input id="token" type="password" autocomplete="off"></label>
+</form>
+</header>
+<main>
+<div class="top">
+<div class="map"><svg id="map" role="img" aria-label="Map of hospitals shaded by the chance of passing the safe level" preserveAspectRatio="xMidYMid meet"></svg>
+<div class="key" id="key"></div></div>
+<aside>
+<dl><div><dd id="n1">–</dd><dt id="t1"></dt></div><div><dd id="n2">–</dd><dt id="t2"></dt></div><div><dd id="n3">–</dd><dt id="t3"></dt></div></dl>
+<div><h2 id="fan-h"></h2><p class="soft" id="fan-p"></p><svg id="fan" role="img" aria-label="Weekly admissions and forecast"></svg></div>
+</aside>
+</div>
+<section><h2 id="list-h">What to do</h2><p class="soft" id="list-p"></p>
+<div class="scroll"><table class="stack"><thead><tr><th id="who">Hospital<th>Staffed beds<th>Expected patients<th>Could reach<th>Chance over safe level<th>Beds to open<th>Plan</tr></thead><tbody id="rows"></tbody></table></div></section>
+<p id="note"></p>
+</main>
+<div id="tip" hidden></div>
+<script>
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e};
+const fmt=n=>n==null?'–':Math.round(n).toLocaleString('en-US');
+const date=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+const NE=['CT','MA','ME','NH','RI','VT'];
+let base,data,snap,shapes,bed='icu',pick=null,mode='replay';
+const cache={};
+const get=async(u,h)=>{const r=await fetch(u,{headers:h||{}});if(!r.ok){let m=r.status;try{m=(await r.json()).detail}catch{}throw Error(m)}return r.json()};
+// a site row is [place, ward beds, expected, high, chance, icu beds, expected, high, chance, ward to open, icu to open]
+const at=s=>bed=='icu'?{beds:s[5],mid:s[6],high:s[7],risk:s[8],open:s[10]}:{beds:s[1],mid:s[2],high:s[3],risk:s[4],open:s[9]};
+const shade=r=>`var(--r${r<10?0:r<30?1:r<50?2:r<75?3:4})`;
+const inside=p=>{const w=$('where').value;return w=='US'||(w=='NE'?NE.includes(p[2]):p[2]==w)};
+const P=i=>data.sites[i];
+
+function areas(){
+  const s=$('where'),old=s.value,st=[...new Set(snap.sites.map(r=>P(r[0])[2]))].sort();
+  s.replaceChildren(...[['US',mode=='mine'?'All of them':'Whole country'],...(mode=='replay'?[['NE','New England']]:[]),...st.map(x=>[x,x])].map(([v,t])=>new Option(t,v)));
+  s.value=[...s.options].some(o=>o.value==old)&&old?old:mode=='replay'?'NE':'US';
+}
+function tip(e,text){const t=$('tip');t.hidden=!text;if(!text)return;t.textContent=text;const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.min(innerWidth-w-8,Math.max(8,e.clientX+14))+'px';t.style.top=(e.clientY+h+24>innerHeight?e.clientY-h-12:e.clientY+16)+'px'}
+const say=s=>{const p=P(s[0]),v=at(s);return `${p[1]}\n${fmt(v.mid)} patients expected for ${fmt(v.beds)} staffed ${bed=='icu'?'ICU':'ward'} beds\n${v.risk}% chance of passing the safe level`};
+
+function map(rows,moves){
+  const m=$('map');m.replaceChildren();
+  let box=[0,0,960,600];
+  if((mode=='mine'||$('where').value!='US')&&rows.length){const x=rows.map(r=>P(r[0])[4]),y=rows.map(r=>P(r[0])[5]),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y),g=Math.max(b-a,d-c,24)*.09+3;box=[a-g,c-g,b-a+2*g,d-c+2*g]}
+  m.setAttribute('viewBox',box.join(' '));
+  const k=Math.max(box[2]/900,box[3]/600);
+  for(const n in shapes)el('path',{d:shapes[n],fill:'var(--land)',stroke:'var(--edge)','stroke-width':1.2*k},m);
+  for(const v of moves){const a=P(v[0]),b=P(v[1]),mx=(a[4]+b[4])/2+(b[5]-a[5])*.18,my=(a[5]+b[5])/2-(b[4]-a[4])*.18;
+    const l=el('path',{d:`M${a[4]} ${a[5]}Q${mx} ${my} ${b[4]} ${b[5]}`,fill:'none',stroke:'var(--move)','stroke-width':Math.min(6,1.4+Math.sqrt(v[2])*.7)*k,'stroke-linecap':'round',opacity:.8},m);
+    l.onpointermove=e=>tip(e,`${lot(v)}\n${a[1]} to ${b[1]}\n${v[3]} miles`);l.onpointerleave=e=>tip(e)}
+  for(const s of [...rows].sort((a,b)=>at(a).risk-at(b).risk)){const v=at(s);if(!v.beds)continue;const p=P(s[0]);
+    const r=(mode=='today'?5+Math.sqrt(v.beds)/(bed=='icu'?5:14):2+Math.sqrt(v.beds)/(bed=='icu'?2.6:7))*k;
+    const c=el('circle',{cx:p[4],cy:p[5],r,fill:shade(v.risk),stroke:pick==s[0]?'var(--ink)':'var(--edge)','stroke-width':(pick==s[0]?3:1)*k},m);
+    c.onpointermove=e=>tip(e,say(s));c.onpointerleave=e=>tip(e);c.onclick=()=>{pick=s[0];draw()}}
+}
+const lot=v=>v[5]=='patients'?`Move ${v[2]>=1.5?fmt(v[2])+' patients':'1 patient'}`:`Lend staff for ${fmt(Math.max(1,v[2]))} beds`;
+
+function fan(name){
+  const s=$('fan');s.replaceChildren();const f=snap.fan[name],h=data.history[name];if(!f||!h)return;
+  const W=s.clientWidth,H=210,L=44,B=24,T=10,end=data.weeks.indexOf(snap.asof),from=Math.max(0,end-15);
+  const past=h.slice(from,end+1),later=mode=='replay'?h.slice(end,end+5):[],n=past.length+4;
+  const top=Math.max(5,...past,...f[2],...later)*1.08,X=i=>L+i*(W-L-8)/(n-1),Y=v=>H-B-v/top*(H-B-T);
+  const step=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000].find(q=>top/q<=4)||20000;
+  const text=(x,y,t,a)=>{const e=el('text',{x,y,fill:'var(--soft)','font-size':13,'text-anchor':a||'end'},s);e.textContent=t};
+  for(let v=0;v<top;v+=step){el('line',{x1:L,x2:W-8,y1:Y(v),y2:Y(v),stroke:'var(--rule)'},s);text(L-6,Y(v)+4,fmt(v))}
+  const o=past.length-1,xs=[o,o+1,o+2,o+3,o+4],now=past[o],up=[now,...f[2]],dn=[now,...f[0]],md=[now,...f[1]],line=(v,i0)=>'M'+v.map((q,i)=>X(i0+i)+' '+Y(q)).join('L');
+  el('path',{d:line(up,o)+'L'+[...xs].reverse().map((x,i)=>X(x)+' '+Y(dn[4-i])).join('L')+'Z',fill:'var(--line)',opacity:.22},s);
+  el('path',{d:line(past,0),fill:'none',stroke:'var(--ink)','stroke-width':2},s);
+  if(later.length>1)el('path',{d:line(later,o),fill:'none',stroke:'var(--ink)','stroke-width':2,'stroke-dasharray':'2 5','stroke-linecap':'round'},s);
+  el('path',{d:line(md,o),fill:'none',stroke:'var(--line)','stroke-width':2.5},s);
+  const mon=i=>new Date(i+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  text(X(0),H-5,mon(data.weeks[from]),'start');text(X(o),H-5,mon(snap.asof),'middle');text(W-8,H-5,mon(snap.weeks[3]));
+  const hair=el('line',{y1:T,y2:H-B,stroke:'var(--soft)',visibility:'hidden'},s),hit=el('rect',{x:L,y:0,width:W-L,height:H,fill:'transparent'},s);
+  hit.onpointermove=e=>{const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-s.getBoundingClientRect().left-L)/((W-L-8)/(n-1)))));hair.setAttribute('x1',X(i));hair.setAttribute('x2',X(i));hair.setAttribute('visibility','visible');
+    const j=i-o;tip(e,j<=0?`${fmt(past[i])} admissions\nweek ending ${mon(data.weeks[from+i])}`:`${fmt(f[1][j-1])} forecast (${fmt(f[0][j-1])} to ${fmt(f[2][j-1])})${later[j]!=null?`\n${fmt(later[j])} happened`:''}\nweek ending ${mon(snap.weeks[j-1])}`)};
+  hit.onpointerleave=e=>{hair.setAttribute('visibility','hidden');tip(e)};
+}
+function draw(){
+  if(!snap)return;
+  const rows=snap.sites.filter(r=>inside(P(r[0]))),moves=snap.moves.filter(v=>v[4]==bed&&(inside(P(v[0]))||inside(P(v[1]))));
+  const name=bed=='icu'?'ICU':'ward',live=rows.filter(r=>at(r).beds>0),hot=live.filter(r=>at(r).risk>=50),unit=mode=='today'?'states':'hospitals';
+  $('who').textContent=mode=='today'?'State':'Hospital';document.querySelector('table').classList.toggle('plain',mode=='today');document.querySelector('.key .m').hidden=mode=='today';
+  map(rows,moves);
+  $('n1').textContent=fmt(hot.length);$('t1').textContent=`of ${fmt(live.length)} ${unit} more likely than not to pass 95% of ${name} beds`;
+  const lent=moves.length>0&&moves.every(v=>v[5]!='patients'),moved=moves.filter(v=>lent||v[5]=='patients').reduce((a,v)=>a+v[2],0);
+  $('n2').textContent=mode=='today'?fmt(live.reduce((a,r)=>a+at(r).mid,0)):fmt(moved);$('t2').textContent=mode=='today'?`${name} patients expected`:lent?`${name} beds run by staff on loan`:`${name} patients cared for elsewhere on an average day`;
+  $('n3').textContent=mode=='today'?fmt(live.reduce((a,r)=>a+at(r).beds,0)):fmt(live.reduce((a,r)=>a+(at(r).open||0),0));$('t3').textContent=mode=='today'?`staffed ${name} beds today`:`${name} beds to open if every hospital has a bad week at once, after transfers`;
+  if(pick==null||!rows.some(r=>r[0]==pick)){const b=[...live].sort((a,b)=>at(b).beds*at(b).risk-at(a).beds*at(a).risk)[0];pick=b?b[0]:null}
+  const reg=pick==null?null:P(pick)[3]; if(reg){$('fan-h').textContent=mode=='replay'?reg.replace(/^(\w\w) (.*)$/,'$2 region, $1'):P(pick)[mode=='today'?1:2];
+    $('fan-p').textContent=mode=='replay'?'New COVID-19 patients a week. Dotted is what happened next.':'New COVID-19, flu and RSV patients a week, whole state.';fan(reg)}
+  const show=[...live].filter(r=>at(r).risk>=10||moves.some(v=>v[0]==r[0]||v[1]==r[0])||r[0]==pick).sort((a,b)=>at(b).risk-at(a).risk||at(b).mid-at(a).mid);
+  const cut=show.slice(0,60),heads=[...document.querySelectorAll('thead th')].map(t=>t.textContent);
+  $('list-p').textContent=show.length>60?`The 60 most at risk of ${show.length}. Pick a smaller area to see the rest.`:`${show.length} ${unit} at risk or part of the plan. Everyone else has room.`;
+  $('rows').replaceChildren(...cut.map(r=>{const v=at(r),p=P(r[0]),tr=document.createElement('tr');tr.dataset.i=r[0];tr.className=r[0]==pick?'on':'';tr.onclick=()=>{pick=r[0];draw()};
+    const out=moves.filter(m=>m[0]==r[0]).map(m=>`${lot(m)} to ${P(m[1])[1]} (${m[3]} mi)`),inn=moves.filter(m=>m[1]==r[0]).map(m=>m[5]=='patients'?`Take ${fmt(Math.max(1,m[2]))} from ${P(m[0])[1]}`:`Borrow staff for ${fmt(Math.max(1,m[2]))} beds from ${P(m[0])[1]}`);
+    [[p[1],mode=='today'?'':p[2]],fmt(v.beds),fmt(v.mid),fmt(v.high),v.risk+'%',mode=='today'?'':v.open?fmt(v.open):'',[...out,...inn]].forEach((c,i)=>{const td=document.createElement('td');td.dataset.l=heads[i];
+      if(i==0){td.append(c[0]);const s=document.createElement('small');s.textContent=c[1];td.append(s)}else if(i==6)c.forEach(t=>{const d=document.createElement('div');d.textContent=t;td.append(d)});else td.textContent=c;tr.append(td)});return tr}));
+}
+const NOTE={replay:'A replay using HHS hospital reports. Each date uses only weeks already reported, planned for the second week out. The safe level is 95% of staffed beds. Transfers are suggestions from an optimizer and know nothing about specialties, insurance or patient wishes.',
+today:'State forecasts from this repo’s models and CDC’s newest public bed counts. States can’t swap patients, so there is no transfer plan here. Connect hospitals to get one.',
+mine:'Only counts are stored, never patient records. Admission trends come from each hospital’s state forecast.'};
+async function load(){
+  mode=$('mode').value;pick=null;$('day-l').hidden=mode!='replay';$('key-l').hidden=mode!='mine';$('note').textContent=NOTE[mode];
+  try{
+    if(mode=='replay'){data=base;const d=base.dates[+$('day').value];$('day-t').textContent=date(d);snap=cache[d]||(cache[d]=await get(`data/${d}.json`));$('sub').textContent=`Plan for the week ending ${date(snap.target)}, made with reports up to ${date(snap.asof)}.`}
+    else{ if(mode=='mine'&&!$('token').value){snap=null;$('sub').textContent='Enter the access token set on your server.';return}
+      $('sub').textContent='Making this week’s forecast. The first one can take a minute.';
+      const got=mode=='today'?await get('api/today'):await get('api/plan',{Authorization:'Bearer '+$('token').value});
+      data=got;snap=got.snapshot;$('sub').textContent=`Plan for the week ending ${date(snap.target)}, made with reports up to ${date(snap.asof)}.`+(got.silent?.length?` Left out for lack of a recent report, ${got.silent.join(', ')}.`:'')}
+    areas();draw();
+  }catch(e){$('sub').textContent=mode=='mine'?`Could not load your hospitals. ${e.message}`:`This view needs the server. Start it with “outbreak serve”. (${e.message})`}
+}
+function key(){$('key').replaceChildren('Chance of passing 95% full',...[['r0','under 10%'],['r1','10 to 30%'],['r2','30 to 50%'],['r3','50 to 75%'],['r4','over 75%']].map(([c,t])=>{const s=document.createElement('span'),i=document.createElement('i');i.style.background=`var(--${c})`;s.append(i,t);return s}));const s=document.createElement('span'),i=document.createElement('i');i.className='l';s.className='m';s.append(i,'suggested move');$('key').append(s)}
+(async()=>{key();[base,shapes]=await Promise.all([get('data/index.json'),get('data/states.json')]);
+  const d=$('day');d.max=base.dates.length-1;d.value=Math.max(0,base.dates.indexOf('2022-01-06'));
+  d.oninput=load;$('mode').onchange=load;$('where').onchange=()=>{pick=null;draw()};$('token').onchange=load;
+  for(const b of ['icu','ward'])$(b).onclick=()=>{bed=b;$('icu').setAttribute('aria-pressed',b=='icu');$('ward').setAttribute('aria-pressed',b=='ward');draw()};
+  let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!=w){w=innerWidth;draw()}});await load()})();
+}
+</script>
+</body>
+</html>

@@ -151,9 +151,13 @@ class Arena:
         return self._pivot(self._long)
 
 
-def _hub_arena(name: str) -> Arena:
+def _hub_arena(name: str, live: bool = False) -> Arena:
     base, target, *_ = HUBS[name]
-    d = pd.read_parquet(io.BytesIO(fetch(f"{base}/target-data/time-series.parquet")))
+    url = f"{base}/target-data/time-series.parquet"
+    if live:  # today's file instead of the pinned one, cached for the day
+        head = base.rsplit("/", 1)[0]
+        url = f"{head}/main/target-data/time-series.parquet?day={pd.Timestamp.now():%Y%m%d}"
+    d = pd.read_parquet(io.BytesIO(fetch(url)))
     d = d[d.target == target]
     long = pd.DataFrame(
         {
@@ -187,9 +191,9 @@ def _pandemic_arena(name: str, signal: str, aux: str | None) -> Arena:
     return Arena(name, pick(signal), pick(aux) if aux else None)
 
 
-def load_arena(name: str) -> Arena:
+def load_arena(name: str, live: bool = False) -> Arena:
     if name in HUBS:
-        return _hub_arena(name)
+        return _hub_arena(name, live)
     if name == "covid-deaths":
         return _pandemic_arena(name, "death", "hosp")
     if name == "covid-admissions":

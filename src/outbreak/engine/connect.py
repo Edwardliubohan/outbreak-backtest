@@ -247,7 +247,7 @@ class Store:
         d = pd.read_sql("SELECT * FROM reports", self.db, parse_dates=["date"])
         if d.empty:
             raise BadReport("no hospital has sent a report yet")
-        d["week"] = d.date + pd.to_timedelta((5 - d.date.dt.weekday) % 7, unit="D")  # Saturday
+        d["week"] = d.date + pd.to_timedelta((5 - d.date.dt.day_of_week) % 7, unit="D")  # Saturday
         for name, part in (("sick", "patients"), ("sick_icu", "icu"), ("admissions", "admissions")):
             d[name] = d[[f"{v}_{part}" for v in viruses]].sum(axis=1, min_count=1)
         g = d.groupby(["week", "hospital_id"])
@@ -257,6 +257,10 @@ class Store:
         n = g.admissions.count()
         wide["admissions"] = g.admissions.sum(min_count=1) * np.where(n > 1, 7 / n.clip(lower=1), 1)
         wide = wide.unstack()
+        # A hospital that has never mentioned an ICU does not have one.
+        none = wide["icu_beds"].isna().all()
+        for k in ("icu_beds", "icu_occupied", "sick_icu"):
+            wide.loc[:, (k, none.index[none])] = 0.0
         weeks = pd.date_range(d.week.min(), d.week.max(), freq="7D")
         return Network(
             sites.assign(kind="Short Term"),

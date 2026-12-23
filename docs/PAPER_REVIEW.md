@@ -78,6 +78,7 @@ because the result depends on it a lot.
   line that falls by 0.1 points a day.
 - The paper says the fit minimizes root mean square error. The notebook minimizes absolute error.
 - Equation 18, meant to be the hospital bed formula, is a copy of equation 17.
+- The hospital bed code is not in the public repository, so I could not rerun that half.
 
 I can't tell from the notebook when the ceiling value was chosen. A dated commit made before the peak
 would settle whether the forecast was truly blind.
@@ -103,6 +104,18 @@ There is a single forecast from a single date with no error figure in the text. 
 is SEIRV with its exponent locked at 1.2. The claim that the model would "greatly reduce excess
 deaths" has nothing behind it yet.
 
+### 7. The hospital half stops too early
+
+This is the part I found most worth building. The paper compares expected patients with free beds, state
+by state, for New England. Three things keep it from being a plan.
+
+- **A state is too big.** One hospital can be full while another twenty miles away has room, and a state
+  total hides both.
+- **It counts every infected patient as an extra bed.** In the pandemic records one more COVID-19 patient
+  added only about half a bed, since hospitals put off other care. When I first copied the one to one rule,
+  my plans got worse than a planner with no forecast at all.
+- **It says who is short and leaves it there.** The useful answer is who should help.
+
 ## What I would do with it
 
 1. Reframe the contribution as a saturating force of infection, and compare it with the usual
@@ -111,4 +124,7 @@ deaths" has nothing behind it yet.
 3. Fix the generation interval from published studies, since growth data alone cannot identify it.
 4. Fit admissions rather than positivity, using only data that existed on the forecast date.
 5. Add waning and cross-immunity to SI3R, and drive it with sequence counts.
-6. Score everything against a flat baseline and the CDC ensemble. That is what this repo is for.
+6. Score everything against a flat baseline and the CDC ensemble.
+7. Forecast by hospital region, plan by hospital, and test the plan on waves it never saw.
+
+This repo does 4, 6 and 7. The rest is still open, and [IDEAS.md](IDEAS.md) says where I would start.

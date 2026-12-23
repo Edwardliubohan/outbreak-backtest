@@ -105,12 +105,17 @@ def predict(
     ahead: int = 2,
     p: DemandParams = DemandParams(),
     seed: int = 0,
+    base: Network | None = None,
 ) -> Demand:
     """Demand `ahead` weeks after the last report. `region_q` is (region, horizon, quantile).
 
     With `region_q` set to None the epidemic is ignored and only ordinary week to week change is
     left. That is the planner's control group.
+
+    `base` is a complete picture of the regions, for when `net` holds only some of their hospitals.
+    Length of stay and regional totals then come from it.
     """
+    whole = base or net
     rng = np.random.default_rng(seed)
     v = {k: d.ffill(limit=3) for k, d in net.panel.items()}
     region_of = net.sites.region
@@ -128,12 +133,17 @@ def predict(
         load = now + settle * (v[used].iloc[-8:].mean().to_numpy() - now)
         load = np.repeat(load[:, None], p.draws, 1)
         if region_q is not None:
-            stay, arrive = flow(net.by(sick), net.by("admissions"), p.window)
-            before = net.by(sick)[regions].iloc[-1].fillna(0).to_numpy()[:, None]
+            stay, arrive = flow(whole.by(sick), whole.by("admissions"), p.window)
+            before = whole.by(sick)[regions].iloc[-1].fillna(0).to_numpy()[:, None]
             patients = np.repeat(before, p.draws, 1)
             for h in range(ahead):
                 patients = stay * patients + arrive * arrivals[:, h]
-            share = portion(v[sick].iloc[-4:], region_of).iloc[-1].to_numpy()[:, None]
+            if base is None:
+                share = portion(v[sick].iloc[-4:], region_of).iloc[-1].to_numpy()[:, None]
+            else:
+                own = v[sick].iloc[-4:].fillna(0).mean().to_numpy()
+                total = whole.by(sick)[regions].iloc[-4:].mean().to_numpy()[which]
+                share = np.clip(own / np.maximum(total, 0.5), 0, 1)[:, None]
             load = load + adds * share * (patients - before)[which]
         change = (v[used] - v[used].shift(ahead)).iloc[-p.noise :]
         spread = (0.7413 * (change.quantile(0.75) - change.quantile(0.25))).fillna(0).to_numpy()

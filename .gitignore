@@ -8,3 +8,6 @@ data/raw/
 dist/
 .DS_Store
 *.log
+# Reports from connected hospitals never belong in git
+*.db
+*.db-*

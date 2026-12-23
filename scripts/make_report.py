@@ -172,6 +172,40 @@ def fig_omicron() -> None:
     plt.close(fig)
 
 
+def fig_engine() -> None:
+    """Patients above the safe level each week, with and without the plan."""
+    f = RES / "engine_test_plans.csv"
+    if not f.exists():
+        return
+    d = pd.read_csv(f, parse_dates=["week"])
+    t = d.groupby(["week", "arm"]).overload.sum().unstack()
+    fig, ax = plt.subplots(figsize=(9, 3.4))
+    for arm, color, label in (
+        ("no transfers", INK, "What happened"),
+        ("plan on forecast", BLUE, "With the plan"),
+        ("perfect foresight", SOFT, "Best possible in hindsight"),
+    ):
+        ax.plot(
+            t.index,
+            t[arm],
+            color=color,
+            lw=2 if arm != "perfect foresight" else 1.4,
+            ls="-" if arm != "perfect foresight" else (0, (3, 3)),
+            label=label,
+        )
+    ax.fill_between(t.index, t["plan on forecast"], t["no transfers"], color=BLUE, alpha=0.12, lw=0)
+    ax.set_ylim(0, None)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.set_ylabel("Patients on an average day")
+    ax.set_title(
+        "US hospital patients above 95% of staffed beds, July 2021 to January 2023", pad=26
+    )
+    ax.legend(ncols=3, loc="lower left", bbox_to_anchor=(-0.01, 0.99), fontsize=9, labelcolor=INK)
+    fig.savefig(IMG / "engine.png")
+    plt.close(fig)
+    print((1 - t.sum() / t["no transfers"].sum()).round(3).to_string())
+
+
 def readme_table(s: pd.DataFrame) -> None:
     """Write the headline table into the README so prose and numbers cannot drift apart."""
     rows = ["| Target | Test dates | Error vs CDC ensemble | Error vs CDC baseline | 95% interval coverage |",
@@ -210,6 +244,7 @@ def main() -> None:
         fig_fan("covid", "test", 5, "US COVID-19 admissions, forecasts made every five weeks", "Weekly admissions")  # fmt: skip
         fig_fan("covid-deaths", "test", 5, "US COVID-19 deaths through Delta and Omicron", "Weekly deaths")  # fmt: skip
         fig_fan("covid-admissions", "test", 5, "US COVID-19 admissions through Delta and Omicron", "Weekly admissions")  # fmt: skip
+    fig_engine()
     if (RES / "omicron_observed.csv").exists():
         fig_omicron()
     np.testing.assert_array_less(0, s.wis)

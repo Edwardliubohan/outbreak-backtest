@@ -51,6 +51,18 @@ says how much I actually read, since a summary of an abstract deserves less trus
 | [Wastewater-informed renewal model](https://www.medrxiv.org/content/10.64898/2026.02.23.26346887v1.full), Johnson et al. (Feb 2026) | Accuracy was similar with and without wastewater across 52 jurisdictions. | Partial |
 | [PyRenew](https://github.com/CDCgov/PyRenew) (CDC) | Open library for renewal models with several signals. A strong base for a full Bayesian version of the model here. | Docs summary |
 
+## Hospital planning
+
+I read these only as abstracts or search summaries, so take the numbers as the authors' claims.
+
+| Work | What it shows | Read |
+|---|---|---|
+| [Interhospital transfers in Ontario](https://doi.org/10.1287/msom.2025.0497) (2025) | A queueing network of transfers cut patients above 95% occupancy by up to 48% on wards and 26% in ICUs. My replay found 58% and 33% on US data, with a different setup, so the two are not directly comparable. | Search summary |
+| [Robust surge transfers](https://arxiv.org/abs/2403.15738) (2024) | Mixed integer program for moving patients when demand is uncertain. | Search summary |
+| [Optimal resource and demand redistribution](https://arxiv.org/abs/2011.03528), Parker et al. (2020) | Linear programs that move COVID-19 patients and staff between hospitals. The planner here follows the same idea. | Search summary |
+| [Bed scheduling](https://pmc.ncbi.nlm.nih.gov/articles/PMC12469283/), Shams Eddin and El Hajj (2025) | Optimization of beds inside a hospital, one level below this engine. | Search summary |
+| [CDC SAFR guide](https://www.cdc.gov/nhsn/fhirportal/safr/ig/1.0.1/) | The FHIR format for the hospital respiratory report. The connector reads it. | Partial |
+
 ## Variants
 
 | Work | What it shows | Read |

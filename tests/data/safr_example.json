@@ -1,0 +1,1370 @@
+{
+"resourceType": "Bundle",
+"id": "HRDMeasureReportBundle",
+"meta": {
+"profile": [
+"http://hl7.org/fhir/us/safr/StructureDefinition/us-safr-measurereport-bundle"
+]
+},
+"type": "collection",
+"timestamp": "2025-03-05T08:15:00-05:00",
+"entry": [
+{
+"fullUrl": "urn:uuid:4c83e586-1277-4132-9b4e-3d1c14d38981",
+"resource": {
+"resourceType": "Organization",
+"id": "MemorialHospitalOrganization",
+"meta": {
+"profile": [
+"http://hl7.org/fhir/us/safr/StructureDefinition/us-safr-submitting-organization"
+]
+},
+"identifier": [
+{
+"system": "https://www.cdc.gov/nhsn/OrgID",
+"value": "123456789"
+}
+],
+"active": true,
+"type": [
+{
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/organization-type",
+"code": "prov",
+"display": "Healthcare Provider"
+}
+]
+}
+],
+"name": "Memorial Hospital",
+"telecom": [
+{
+"system": "phone",
+"value": "+1-555-123-4567",
+"use": "work"
+}
+],
+"address": [
+{
+"line": [
+"123 Healthcare Drive"
+],
+"city": "Springfield",
+"state": "IL",
+"postalCode": "62701",
+"country": "USA"
+}
+]
+}
+},
+{
+"fullUrl": "urn:uuid:4c83e586-1277-4132-9b4e-3d1c14d38982",
+"resource": {
+"resourceType": "Device",
+"id": "cqf-tooling",
+"meta": {
+"profile": [
+"http://hl7.org/fhir/uv/crmi/StructureDefinition/crmi-softwaresystemdevice"
+]
+},
+"manufacturer": "CQFramework",
+"deviceName": [
+{
+"name": "cqf-tooling",
+"type": "manufacturer-name"
+}
+],
+"type": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/software-system-type-codes",
+"code": "tooling"
+}
+]
+},
+"version": [
+{
+"value": "3.11.0"
+}
+]
+}
+},
+{
+"fullUrl": "urn:uuid:4c83e586-1277-4132-9b4e-3d1c14d38985",
+"resource": {
+"resourceType": "MeasureReport",
+"id": "HRDMeasureReport",
+"meta": {
+"profile": [
+"http://hl7.org/fhir/us/davinci-deqm/StructureDefinition/indv-measurereport-deqm"
+]
+},
+"status": "complete",
+"type": "individual",
+"measure": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/Measure/HRDMeasure|1.0.0",
+"subject": {
+"reference": "urn:uuid:4c83e586-1277-4132-9b4e-3d1c14d38983",
+"display": "Memorial Hospital Facility"
+},
+"date": "2025-03-05T08:15:00-05:00",
+"reporter": {
+"reference": "urn:uuid:4c83e586-1277-4132-9b4e-3d1c14d38981",
+"display": "Memorial Hospital"
+},
+"period": {
+"start": "2025-03-05T00:00:00-05:00",
+"end": "2025-03-05T23:59:59-05:00"
+},
+"improvementNotation": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+"code": "increase",
+"display": "Increased score indicates improvement"
+}
+]
+},
+"group": [
+{
+"id": "numInPtBeds-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numInPtBeds",
+"display": "Number Inpatient Beds"
+}
+]
+},
+"population": [
+{
+"id": "numInPtBeds-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 100
+}
+],
+"stratifier": [
+{
+"id": "numConfC19NewAdmUnk-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19NewAdmUnk"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluNewAdmUnk-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluNewAdmUnk"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVNewAdmUnk-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVNewAdmUnk"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "N95MaskSupplyDays-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "N95MaskSupplyDays"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "surgMaskSupplyDays-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "surgMaskSupplyDays"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "shieldSupplyDays-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "shieldSupplyDays"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "gownSupplyDays-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "gownSupplyDays"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "gloveSupplyDays-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "gloveSupplyDays"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "N95Mask3DaySupply-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "N95Mask3DaySupply"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "n"
+}
+}
+]
+},
+{
+"id": "surgMask3DaySupply-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "surgMask3DaySupply"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "n"
+}
+}
+]
+},
+{
+"id": "shield3DaySupply-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "shield3DaySupply"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "n"
+}
+}
+]
+},
+{
+"id": "gown3DaySupply-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "gown3DaySupply"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "n"
+}
+}
+]
+},
+{
+"id": "glove3DaySupply-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "glove3DaySupply"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "n"
+}
+}
+]
+}
+]
+},
+{
+"id": "numInPtBedsAdult-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numInPtBedsAdult"
+}
+]
+},
+"population": [
+{
+"id": "numInPtBedsAdult-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 80
+}
+],
+"stratifier": [
+{
+"id": "numConfC19HospPatsAdult-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19HospPatsAdult"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluHospPatsAdult-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluHospPatsAdult"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVHospPatsAdult-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVHospPatsAdult"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfC19NewAdmAdult18to49-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19NewAdmAdult18to49"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfC19NewAdmAdult50to64-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19NewAdmAdult50to64"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfC19NewAdmAdult65to74-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19NewAdmAdult65to74"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfC19NewAdmAdult75plus-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19NewAdmAdult75plus"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluNewAdmAdult18to49-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluNewAdmAdult18to49"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluNewAdmAdult50to64-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluNewAdmAdult50to64"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluNewAdmAdult65to74-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluNewAdmAdult65to74"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluNewAdmAdult75plus-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluNewAdmAdult75plus"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVNewAdmAdult18to49-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVNewAdmAdult18to49"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVNewAdmAdult50to64-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVNewAdmAdult50to64"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVNewAdmAdult65to74-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVNewAdmAdult65to74"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVNewAdmAdult75plus-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVNewAdmAdult75plus"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+}
+]
+},
+{
+"id": "numInPtBedsPed-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numInPtBedsPed"
+}
+]
+},
+"population": [
+{
+"id": "numInPtBedsPed-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 20
+}
+],
+"stratifier": [
+{
+"id": "numConfC19HospPatsPed-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19HospPatsPed"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluHospPatsPed-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluHospPatsPed"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVHospPatsPed-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVHospPatsPed"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfC19NewAdmPed0to4-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19NewAdmPed0to4"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfC19NewAdmPed5to17-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19NewAdmPed5to17"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluNewAdmPed0to4-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluNewAdmPed0to4"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluNewAdmPed5to17-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluNewAdmPed5to17"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVNewAdmPed0to4-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVNewAdmPed0to4"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVNewAdmPed5to17-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVNewAdmPed5to17"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+}
+]
+},
+{
+"id": "numICUBeds-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numICUBeds"
+}
+]
+},
+"population": [
+{
+"id": "numICUBeds-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 0
+}
+]
+},
+{
+"id": "numICUBedsAdult-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numICUBedsAdult"
+}
+]
+},
+"population": [
+{
+"id": "numICUBedsAdult-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 0
+}
+],
+"stratifier": [
+{
+"id": "numConfC19ICUPatsAdult-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19ICUPatsAdult"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluICUPatsAdult-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluICUPatsAdult"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVICUPatsAdult-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVICUPatsAdult"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+}
+]
+},
+{
+"id": "numICUBedsPed-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numICUBedsPed"
+}
+]
+},
+"population": [
+{
+"id": "numICUBedsPed-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 0
+}
+],
+"stratifier": [
+{
+"id": "numConfC19ICUPatsPed-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfC19ICUPatsPed"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfFluICUPatsPed-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfFluICUPatsPed"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+},
+{
+"id": "numConfRSVICUPatsPed-stratifier",
+"code": [
+{
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numConfRSVICUPatsPed"
+}
+]
+}
+],
+"stratum": [
+{
+"value": {
+"text": "0"
+}
+}
+]
+}
+]
+},
+{
+"id": "numInPtBedsOcc-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numInPtBedsOcc"
+}
+]
+},
+"population": [
+{
+"id": "numInPtBedsOcc-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 100
+}
+]
+},
+{
+"id": "numInPtBedsOccAdult-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numInPtBedsOccAdult"
+}
+]
+},
+"population": [
+{
+"id": "numInPtBedsOccAdult-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 80
+}
+]
+},
+{
+"id": "numInPtBedsOccPed-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numInPtBedsOccPed"
+}
+]
+},
+"population": [
+{
+"id": "numInPtBedsOccPed-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 20
+}
+]
+},
+{
+"id": "numICUBedsOcc-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numICUBedsOcc"
+}
+]
+},
+"population": [
+{
+"id": "numICUBedsOcc-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 0
+}
+]
+},
+{
+"id": "numICUBedsOccAdult-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numICUBedsOccAdult"
+}
+]
+},
+"population": [
+{
+"id": "numICUBedsOccAdult-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 0
+}
+]
+},
+{
+"id": "numICUBedsOccPed-capacity-group",
+"code": {
+"coding": [
+{
+"system": "http://www.cdc.gov/nhsn/fhirportal/safr/ig/CodeSystem/nhsn-safr-hrd-codes",
+"code": "numICUBedsOccPed"
+}
+]
+},
+"population": [
+{
+"id": "numICUBedsOccPed-initial-population",
+"code": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/measure-population",
+"code": "initial-population",
+"display": "Initial Population"
+}
+]
+},
+"count": 0
+}
+]
+}
+]
+}
+},
+{
+"fullUrl": "urn:uuid:4c83e586-1277-4132-9b4e-3d1c14d38983",
+"resource": {
+"resourceType": "Location",
+"id": "MemorialHospitalFacility",
+"meta": {
+"profile": [
+"http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-location"
+]
+},
+"identifier": [
+{
+"system": "http://example.org/fhir/location-identifier",
+"value": "MEM-MAIN"
+}
+],
+"status": "active",
+"name": "Memorial Hospital Main Campus",
+"description": "Main hospital campus including ICU, ED, and Pediatric units",
+"mode": "instance",
+"type": [
+{
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+"code": "HOSP",
+"display": "Hospital"
+}
+]
+}
+],
+"address": {
+"line": [
+"123 Healthcare Drive"
+],
+"city": "Springfield",
+"state": "IL",
+"postalCode": "62701",
+"country": "USA"
+},
+"physicalType": {
+"coding": [
+{
+"system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+"code": "bu",
+"display": "Building"
+}
+]
+},
+"managingOrganization": {
+"reference": "urn:uuid:4c83e586-1277-4132-9b4e-3d1c14d38981"
+}
+}
+}
+]
+}
