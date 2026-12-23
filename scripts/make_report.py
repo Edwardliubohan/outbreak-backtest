@@ -118,7 +118,7 @@ def fig_fan(name: str, split: str, every: int, title: str, unit: str, start=None
     fig, axes = plt.subplots(len(models), 1, figsize=(9, 2.7 * len(models)), sharex=True, sharey=True, squeeze=False)  # fmt: skip
     yy = y[(y.index >= lo) & (y.index <= hi)]
     for ax, m, color in zip(axes[:, 0], models, (BLUE, ORANGE), strict=False):
-        ax.plot(yy.index, yy, color=INK, lw=1.6, label="Reported later (settled data)")
+        ax.plot(yy.index, yy, color=INK, lw=1.6, label="Latest reported data")
         for k, r in enumerate(refs):
             g = d[(d.model == m) & (d.ref == r)]
             ax.fill_between(g.week, g.lo95, g.hi95, color=color, alpha=0.18, lw=0,
@@ -130,7 +130,9 @@ def fig_fan(name: str, split: str, every: int, title: str, unit: str, start=None
         ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
         ax.set_ylabel(unit)
     axes[0, 0].set_ylim(0, 1.6 * yy.max())
-    axes[0, 0].legend(ncols=4, loc="upper right", fontsize=8.5, labelcolor=INK)
+    axes[0, 0].legend(
+        ncols=4, loc="lower right", bbox_to_anchor=(1.0, 1.0), fontsize=8.5, labelcolor=INK
+    )
     fig.suptitle(title, x=0.125, ha="left", color=INK, fontsize=12.5, y=0.97 + 0.02 / len(models))
     fig.savefig(IMG / f"fan_{name}.png")
     plt.close(fig)
@@ -170,6 +172,28 @@ def fig_omicron() -> None:
     plt.close(fig)
 
 
+def readme_table(s: pd.DataFrame) -> None:
+    """Write the headline table into the README so prose and numbers cannot drift apart."""
+    rows = ["| Target | Test dates | Error vs CDC ensemble | Error vs CDC baseline | 95% interval coverage |",
+            "|---|---|---|---|---|"]  # fmt: skip
+    for n, cfg in ARENAS.items():
+        t = s[(s.arena == n) & (s.split == "test")].set_index("model")
+        if OURS not in t.index:
+            continue
+        r = t.loc[OURS]
+        if cfg.official:
+            vs = f"**{r.rel_wis:.2f}** ({r.lo:.2f} to {r.hi:.2f})"
+            base = f"{r.rel_wis / t.rel_wis[cfg.official[1]]:.2f}"
+        else:
+            vs, base = "no weekly hub forecast", f"{r.rel_wis:.2f} (own flat baseline)"
+        rows.append(f"| {cfg.title} | {r.dates:.0f} | {vs} | {base} | {r.cov95:.0%} |")
+    f = Path("README.md")
+    head, rest = f.read_text().split("<!-- RESULTS -->")
+    tail = rest.split("<!-- /RESULTS -->")[1]
+    body = "\n".join(rows)
+    f.write_text(f"{head}<!-- RESULTS -->\n{body}\n<!-- /RESULTS -->{tail}")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     pd.set_option("display.width", 220)
@@ -181,6 +205,7 @@ def main() -> None:
         p.to_csv(RES / "phase.csv", index=False, float_format="%.4f")
         print(p.round(3).to_string(index=False))
         fig_headline(s)
+        readme_table(s)
         fig_fan("flu", "test", 5, "US influenza admissions, forecasts made every five weeks", "Weekly admissions")  # fmt: skip
         fig_fan("covid", "test", 5, "US COVID-19 admissions, forecasts made every five weeks", "Weekly admissions")  # fmt: skip
         fig_fan("covid-deaths", "test", 5, "US COVID-19 deaths through Delta and Omicron", "Weekly deaths")  # fmt: skip

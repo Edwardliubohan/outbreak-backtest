@@ -10,14 +10,21 @@ Ordered by how much I think each would help for the effort. The first group is a
 | Correct for reports that arrive late | Math | `backfill.py` |
 | Growth-rate renewal model with a particle filter | Math | `models/renewal.py` |
 | Boosted quantile trees pooled over places and diseases | CS | `models/gbqr.py` |
-| Weights that follow recent performance | CS | `ensemble.py` |
-| Adaptive conformal widening of intervals | Math | `ensemble.py` |
+| Equal average with adaptive conformal interval widths | Math | `ensemble.py` |
+| Depletion term that slows growth late in a season | Math | `models/renewal.py` |
+
+Three things surprised me on the way.
+
+- Depletion cut the renewal model's flu error by about 15% on the development seasons, and it was still
+  not enough at the January 2026 peak. A linear pull is too gentle for a sharp turn.
+- Weights that follow recent performance made almost no difference against a plain average.
+- Smaller, smoother trees beat bigger ones on flu and RSV, and lost slightly on COVID-19.
 
 ## Math
 
-1. **Predict the turn, not just the level.** Every model in the literature loses skill near peaks.
-   Add a susceptible depletion term so growth slows as recent infections pile up, and give the model
-   a separate hazard of turning each week. I would try this first.
+1. **Predict the turn, not just the level.** This is where my own model lost to CDC. Give the model two
+   regimes, rising and falling, with a weekly chance of switching that depends on how long growth has
+   lasted and how much of the season is used up. I would try this first.
 2. **Full joint inference.** Estimate seeding, reporting rate, generation interval and transmission
    together in PyRenew or Stan, with priors from published studies. This directly fixes the R0
    problem in the paper review.
