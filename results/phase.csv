@@ -1,0 +1,10 @@
+arena,phase,rel_wis,rel_log_wis,cov95,n
+flu,falling,1.6532,1.2241,0.9399,2827
+flu,rising,0.9140,0.9245,0.9302,2721
+flu,steady,1.3933,1.1211,0.9849,1784
+covid,falling,1.1262,1.0093,0.9159,3331
+covid,rising,0.9447,1.0724,0.9422,3618
+covid,steady,1.0227,0.9958,0.9810,4959
+rsv,falling,1.3301,1.1325,0.9266,2031
+rsv,rising,0.9267,1.0953,0.9306,2767
+rsv,steady,0.8612,0.9636,0.9639,3158

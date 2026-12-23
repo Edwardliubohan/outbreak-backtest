@@ -13,7 +13,7 @@ import pandas as pd
 
 from . import backtest as bt
 from .config import ARENAS
-from .data import FIPS, HORIZONS, LOCATIONS, POP, WEEK
+from .data import FIPS, HORIZONS, LOCATIONS, POP, ROOT, WEEK
 from .models import renewal
 from .scoring import MEDIAN, interval
 
@@ -21,7 +21,7 @@ GENERATION = {"flu": (3.0, 1.5), "rsv": (7.0, 3.0)}  # days, mean and sd. COVID-
 
 
 def run(split: str, names: list[str], workers: int | None) -> None:
-    out = bt.ROOT / "results"
+    out = ROOT / "results"
     out.mkdir(exist_ok=True)
     bt.components(split, names, workers)
     for n in names:
