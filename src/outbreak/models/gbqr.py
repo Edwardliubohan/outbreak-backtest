@@ -7,7 +7,7 @@ large one look alike.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import lightgbm as lgb
 import numpy as np
@@ -38,11 +38,13 @@ class Series:
     name: str
     y: pd.DataFrame
     aux: pd.DataFrame | None = None
+    pop: np.ndarray = field(default_factory=lambda: POP)
+    nation: int = US  # which column holds the national total
 
 
-def to_scale(y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def to_scale(y: np.ndarray, pop: np.ndarray = POP) -> tuple[np.ndarray, np.ndarray]:
     """Fourth root of the rate per 100k, divided by each location's own 95th percentile."""
-    z = (np.maximum(y, 0) / POP * 1e5 + 0.01) ** 0.25
+    z = (np.maximum(y, 0) / pop * 1e5 + 0.01) ** 0.25
     s = np.nanquantile(z, 0.95, axis=0)
     s = np.where(np.isfinite(s) & (s > 0), s, 1.0)
     return z / s, s
@@ -64,7 +66,7 @@ def _rolling(a: np.ndarray, k: int, how: str) -> np.ndarray:
 
 def features(s: Series, code: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Feature cube (time, location, feature), scaled series and the scale itself."""
-    z, scale = to_scale(s.y.to_numpy())
+    z, scale = to_scale(s.y.to_numpy(), s.pop)
     T, L = z.shape
     weeks = s.y.index
     # Weeks since the first week of August, so a winter season never wraps around.
@@ -81,14 +83,14 @@ def features(s: Series, code: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         d1, d2, d4, d1 - _shift(d1, 1),
         _rolling(z, 4, "mean"), _rolling(z, 8, "mean"), _rolling(z, 20, "max"),
         _rolling(d1, 6, "std"),
-        across(z[:, US]), across(d1[:, US]), across(d2[:, US]),
+        across(z[:, s.nation]), across(d1[:, s.nation]), across(d2[:, s.nation]),
         across(pd.DataFrame(d1).mean(axis=1).to_numpy()),
         across(season_week), across(christmas),
-        np.repeat(np.log(POP)[None], T, 0), np.repeat(scale[None], T, 0),
+        np.repeat(np.log(s.pop)[None], T, 0), np.repeat(scale[None], T, 0),
         np.full((T, L), float(code)),
     ]  # fmt: skip
     if s.aux is not None:
-        a, _ = to_scale(s.aux.reindex(weeks).to_numpy())
+        a, _ = to_scale(s.aux.reindex(weeks).to_numpy(), s.pop)
         cols += [a, a - _shift(a, 1), a - _shift(a, 2), z - a]
     else:
         cols += [np.full((T, L), np.nan)] * 4
@@ -123,12 +125,12 @@ def fit_predict(
         deterministic=True, force_row_wise=True, max_bin=127,
     )  # fmt: skip
     data.params = {"max_bin": 127, "verbosity": -1, "num_threads": threads}
-    preds = {t: np.empty((len(FIPS), HORIZONS, len(QUANTILES))) for t in targets}
+    preds = {t: np.empty((len(series[t].pop), HORIZONS, len(QUANTILES))) for t in targets}
     for qi, q in enumerate(QUANTILES):
         m = lgb.train(base | {"alpha": float(q)}, data, num_boost_round=p.rounds)
         for t in targets:
             f, z, scale = ahead[t]
             for h in range(HORIZONS):
                 x = np.column_stack([f, np.full(len(f), h + 1)])
-                preds[t][:, h, qi] = from_scale(z + m.predict(x), scale, POP)
+                preds[t][:, h, qi] = from_scale(z + m.predict(x), scale, series[t].pop)
     return {t: np.sort(v, -1) for t, v in preds.items()}

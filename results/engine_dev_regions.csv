@@ -1,0 +1,11 @@
+model,against,metric,ratio,lo,hi,cov95,tasks
+ensemble,flat,wis,0.7617,0.6705,0.8415,0.9350,41616
+ensemble,flat,log_wis,0.6876,0.6469,0.7414,0.9350,41616
+renewal,flat,wis,0.8036,0.7076,0.9026,0.9428,41616
+renewal,flat,log_wis,0.6910,0.6531,0.7476,0.9428,41616
+gbqr,flat,wis,0.8767,0.7165,1.0237,0.8252,41616
+gbqr,flat,log_wis,0.7608,0.6892,0.8554,0.8252,41616
+state share,flat,wis,0.8233,0.7297,0.9085,0.7756,41616
+state share,flat,log_wis,0.7452,0.7024,0.8048,0.7756,41616
+ensemble,state share,wis,0.9251,0.9004,0.9501,0.9350,41616
+ensemble,state share,log_wis,0.9228,0.9067,0.9391,0.9350,41616
